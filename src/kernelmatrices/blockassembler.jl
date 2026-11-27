@@ -37,6 +37,17 @@ function (storage::BlockSparseStorage)(blocks, rows, columns, size)
     )
 end
 
+# Internal fill step for freshly zeroed assembly buffers. H2BEASTCUDA specializes this
+# for GPUBEASTKernelMatrix; this is not a supported kernel-matrix extension interface.
+function _assembleblocks!(kernelmatrix, blocks, rows, columns, scheduler, pbar)
+    tforeach(eachindex(blocks); scheduler=scheduler) do i
+        kernelmatrix(blocks[i], rows[i], columns[i])
+        next!(pbar)
+        return nothing
+    end
+    return blocks
+end
+
 """
     assembleblocks(kernelmatrix, rows, columns, storage, scheduler; verbose=false)
 
@@ -69,11 +80,15 @@ function assembleblocks(
     I = Vector{Int}(undef, offsets[end])
     J = Vector{Int}(undef, offsets[end])
     V = zeros(T, offsets[end])
+    blocks = [
+        reshape(
+            view(V, (offsets[i] + 1):offsets[i + 1]), length(rows[i]), length(columns[i])
+        ) for i in eachindex(rows)
+    ]
 
     pbar = progressbar(length(rows) + 2, verbose; desc="Computing nearinteractions")
 
     tforeach(eachindex(rows); scheduler=scheduler) do i
-        slice = (offsets[i] + 1):offsets[i + 1]
         blockrows = rows[i]
         blockcolumns = columns[i]
         nrows = length(blockrows)
@@ -83,11 +98,9 @@ function assembleblocks(
             I[k] = row
             J[k] = column
         end
-        block = reshape(view(V, slice), nrows, length(blockcolumns))
-        kernelmatrix(block, blockrows, blockcolumns)
-        next!(pbar)
         return nothing
     end
+    _assembleblocks!(kernelmatrix, blocks, rows, columns, scheduler, pbar)
 
     next!(pbar; desc="Computing sparse representation")
     matrix = SparseArrays.sparse(I, J, V, size(kernelmatrix)...)
@@ -112,12 +125,10 @@ function assembleblocks(
     pbar = progressbar(length(rows) + 2, verbose; desc="Computing nearinteractions")
 
     tforeach(eachindex(rows); scheduler=scheduler) do i
-        block = zeros(T, length(rows[i]), length(columns[i]))
-        kernelmatrix(block, rows[i], columns[i])
-        blocks[i] = block
-        next!(pbar)
+        blocks[i] = zeros(T, length(rows[i]), length(columns[i]))
         return nothing
     end
+    _assembleblocks!(kernelmatrix, blocks, rows, columns, scheduler, pbar)
 
     next!(pbar; desc="Computing block-sparse representation")
     matrix = storage(blocks, rows, columns, size(kernelmatrix))

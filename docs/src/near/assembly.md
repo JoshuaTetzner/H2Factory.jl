@@ -44,6 +44,29 @@ H2Factory.AssemblyStrategy(matrixdata, storage; scheduler=DynamicScheduler())
   H2BlockSparse extension.
 - `scheduler` is the OhMyThreads scheduler that distributes the near blocks.
 
+For GPU evaluation, load CUDA and use `GPUMatrixData` as the matrix data:
+
+```julia
+data = H2Factory.GPUMatrixData(quadstrat; ndevices=1)
+strategy = H2Factory.AssemblyStrategy(data, H2Factory.SparseStorage())
+```
+
+The H2BEASTCUDA extension builds a `GPUBEASTKernelMatrix` and batches the
+near blocks through BEAST's GPU assembler. Both storage formats remain available;
+the assembled near matrix is stored on the CPU. BEAST manages GPU batch scheduling
+over the selected devices; the assembly scheduler still applies to CPU preparation.
+Use `devices=[0, 1]` instead of `ndevices` to select devices explicitly. Otherwise,
+the constructor selects idle devices, ignoring contexts belonging to this process.
+
+This requires a BEAST version providing `BEASTCUDAExt` block assembly and an
+explicitly supported quadrature strategy, such as `BEAST.DoubleNumSauterQstrat`.
+The default Wilton quadrature is not supported by that GPU backend.
+
+Small GPU correctness tests can be run separately with
+`julia --project=<gpu-environment> test/H2BEASTCUDA/runtests.jl`. The environment
+must provide the dependencies listed at the top of that file. These tests use a
+small mesh and select one idle GPU by default.
+
 A kernel matrix built elsewhere, such as a `H2Factory.PointKernelMatrix`, is
 assembled with the same strategies:
 

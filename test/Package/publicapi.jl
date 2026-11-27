@@ -155,6 +155,8 @@ const QUALIFIED_EXTENSION = [
     # Lazily evaluated kernel matrices and the hooks kernel families implement.
     :AbstractKernelMatrix,
     :BEASTKernelMatrix,
+    :GPUBEASTKernelMatrix,
+    :GPUMatrixData,
     :buildkernelmatrix,
     :defaultmatrixdata,
     :localkernelmatrix,
@@ -294,6 +296,7 @@ const USERFACING = [
     :DummyNearInteractionsStrategy,
     :BlockBEASTNearInteractionsStrategy,
     # Kernel-matrix assembly settings a user selects.
+    :GPUMatrixData,
     :AssemblyStrategy,
     :SparseStorage,
     :BlockSparseStorage,

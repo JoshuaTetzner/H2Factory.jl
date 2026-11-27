@@ -56,6 +56,15 @@ end
         BEAST.defaultquadstrat(operator, X, X)
 end
 
+@testset "GPU data requires the CUDA extension" begin
+    if isnothing(Base.get_extension(H2Factory, :H2BEASTCUDA))
+        X = raviartthomas(meshsphere(0.5, 0.5))
+        operator = Maxwell3D.singlelayer(; wavenumber=2π)
+        data = H2Factory.GPUMatrixData(BEAST.DoubleNumQStrat(2, 2))
+        @test_throws ArgumentError H2Factory.buildkernelmatrix(operator, X, X, data)
+    end
+end
+
 @testset "Sparse near interactions through the operator" begin
     X = raviartthomas(meshsphere(0.5, 0.5))
     Y = raviartthomas(meshsphere(0.5, 0.35))

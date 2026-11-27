@@ -33,6 +33,23 @@ function pointkernel()
     return H2Factory.PointKernelMatrix{Float64}(InverseDistance(), TESTPOINTS, TRIALPOINTS)
 end
 
+@testset "GPUMatrixData" begin
+    data = H2Factory.GPUMatrixData(:quadrature)
+    @test data.quadstrat === :quadrature
+    @test data.ndevices == 1
+    @test data.devices === nothing
+    @test H2Factory.GPUMatrixData(:quadrature; ndevices=2).ndevices == 2
+
+    data = H2Factory.GPUMatrixData(:quadrature; devices=[1, 3])
+    @test data.ndevices == 2
+    @test data.devices == [1, 3]
+    @test H2Factory.GPUMatrixData(:quadrature; ndevices=2, devices=[1, 3]).ndevices == 2
+    @test_throws ArgumentError H2Factory.GPUMatrixData(:quadrature; ndevices=0)
+    @test_throws ArgumentError H2Factory.GPUMatrixData(:quadrature; ndevices=-1)
+    @test_throws ArgumentError H2Factory.GPUMatrixData(:quadrature; devices=Int[])
+    @test_throws ArgumentError H2Factory.GPUMatrixData(:quadrature; ndevices=2, devices=[0])
+end
+
 @testset "PointKernelMatrix" begin
     kernel = pointkernel()
 

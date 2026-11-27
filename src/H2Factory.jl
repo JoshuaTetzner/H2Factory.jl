@@ -130,6 +130,7 @@ include("ext/extension_definitions.jl")
 
 include("kernelmatrices/abstractkernelmatrix.jl")
 include("kernelmatrices/beastkernelmatrix.jl")
+include("kernelmatrices/gpubeastkernelmatrix.jl")
 include("kernelmatrices/dummykernelmatrix.jl")
 include("kernelmatrices/randomkernelmatrix.jl")
 include("kernelmatrices/pointkernelmatrix.jl")

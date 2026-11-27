@@ -6,6 +6,7 @@ FFT backend. Extensions add those operations when their dependencies load.
 | Extension | Dependencies | Provides |
 | :--- | :--- | :--- |
 | `H2BEAST` | BEAST, ClusterTrees, CompScienceMeshes | Moment assembly, `BEASTKernelMatrix` and its `localkernelmatrix`, operator wrappers |
+| `H2BEASTCUDA` | BEAST, CUDA | `GPUBEASTKernelMatrix` selected by `GPUMatrixData`, batched GPU near assembly |
 | `H2BlockSparse` | BlockSparseMatrices | `BlockSparseStorage` for kernel-matrix assembly |
 | `H2Toeplitz` | AbstractFFTs | Toeplitz coupling construction and application |
 

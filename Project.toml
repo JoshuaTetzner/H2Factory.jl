@@ -19,9 +19,11 @@ BEAST = "bb4162c7-ba94-5a20-af32-d8ec4428bdd1"
 BlockSparseMatrices = "1ef78180-cc57-4e70-b6ec-c3e471307147"
 ClusterTrees = "5100927d-02aa-593a-b4f9-7235df19f0db"
 CompScienceMeshes = "3e66a162-7b8c-5da0-b8f8-124ecd2c3ae1"
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 
 [extensions]
 H2BEAST = ["BEAST", "ClusterTrees", "CompScienceMeshes"]
+H2BEASTCUDA = ["BEAST", "CUDA"]
 H2BlockSparse = "BlockSparseMatrices"
 H2Toeplitz = "AbstractFFTs"
 
@@ -33,6 +35,7 @@ BlockSparseMatrices = "0.3"
 ChunkSplitters = "3"
 ClusterTrees = "0.2"
 CompScienceMeshes = "0.11, 0.12, 0.13, 1"
+CUDA = "5, 6"
 FFTW = "1"
 H2FactoryTestUtils = "0.1"
 H2Trees = "0.4.2"

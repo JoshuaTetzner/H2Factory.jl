@@ -32,6 +32,15 @@ function H2Factory.buildkernelmatrix(
     operator::BEAST.IntegralOperator,
     testspace::BEAST.Space,
     trialspace::BEAST.Space,
+    data::H2Factory.GPUMatrixData,
+)
+    return H2Factory.GPUBEASTKernelMatrix(operator, testspace, trialspace, data)
+end
+
+function H2Factory.buildkernelmatrix(
+    operator::BEAST.IntegralOperator,
+    testspace::BEAST.Space,
+    trialspace::BEAST.Space,
     quadstrat,
 )
     return H2Factory.BEASTKernelMatrix(operator, testspace, trialspace, quadstrat)
